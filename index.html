@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Cleft Lip and Palate | Congenital Anomaly | MCN Pillitteri</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        .transition-all { transition: all 0.3s ease; }
+        .recall-mode .reveal-text {
+            background-color: #cbd5e1;
+            color: transparent;
+            border-radius: 0.375rem;
+            padding: 0 0.25rem;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+            box-shadow: inset 0 0 0 1px #94a3b8;
+        }
+        .recall-mode .reveal-text:hover,
+        .recall-mode .reveal-text.revealed {
+            background-color: #fef08a;
+            color: #1e293b;
+            box-shadow: none;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #b45309; border-radius: 8px; }
+        .content-section { animation: fade 0.3s ease; }
+        @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .quiz-feedback-correct { background-color: #dcfce7; border-left: 4px solid #22c55e; }
+        .quiz-feedback-wrong { background-color: #fee2e2; border-left: 4px solid #ef4444; }
+        .locked-section { opacity: 0.6; cursor: not-allowed; pointer-events: none; }
+        .flashcard { background: #fff; border-radius: 1rem; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); transition: transform 0.2s; cursor: pointer; border: 1px solid #e2e8f0; }
+        .flashcard:hover { transform: translateY(-5px); }
+        .analogy-box { background: #fef3c7; border-left: 8px solid #f59e0b; padding: 1rem; border-radius: 1rem; margin: 1rem 0; }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { cleft: { light: '#fef3c7', DEFAULT: '#b45309', dark: '#78350f' } } } }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 h-screen flex flex-col md:flex-row font-sans text-slate-800 overflow-hidden">
+
+    <!-- Mobile Header -->
+    <div class="md:hidden bg-cleft-dark text-white p-4 flex justify-between items-center shadow-md z-30 shrink-0">
+        <button onclick="toggleMobileMenu()" class="text-white focus:outline-none z-40">
+            <i class="fa-solid fa-bars text-2xl"></i>
+        </button>
+        <h1 class="font-bold text-lg absolute left-1/2 transform -translate-x-1/2 pointer-events-none">
+            <i class="fa-solid fa-face-smile mr-2"></i> Cleft Lip/Palate
+        </h1>
+        <div class="w-8"></div>
+    </div>
+
+    <!-- Sidebar Navigation -->
+    <nav id="sidebar" class="hidden md:flex flex-col w-full md:w-80 bg-white shadow-2xl h-full absolute md:relative z-30 transition-transform duration-300 shrink-0 border-r border-slate-200">
+        <div class="p-6 bg-gradient-to-br from-cleft-dark to-cleft text-white hidden md:block shrink-0">
+            <h1 class="font-black text-2xl tracking-wide"><i class="fa-solid fa-face-smile mr-2"></i> Cleft Lip & Palate</h1>
+            <p class="text-sm text-amber-200 mt-1 font-medium">Orofacial cleft · Most common craniofacial birth defect | Pillitteri</p>
+        </div>
+        <div class="flex-1 overflow-y-auto py-4">
+            <ul class="space-y-1 text-sm font-medium">
+                <li><button onclick="showSection('home')" id="btn-home" class="nav-btn w-full text-left px-6 py-3 bg-cleft-light text-cleft-dark border-r-4 border-cleft-dark transition-colors"><i class="fa-solid fa-house w-6 nav-icon"></i><i class="fa-solid fa-lock w-6 hidden"></i> Home / Start</button></li>
+                <li><button onclick="showSection('simple')" id="btn-simple" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-face-smile w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Cleft Like You're 5</button></li>
+                <li><button onclick="showSection('definition')" id="btn-definition" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-book-open w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Definition & Epidemiology</button></li>
+                <li><button onclick="showSection('etiology')" id="btn-etiology" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-dna w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Etiology & Risk Factors</button></li>
+                <li><button onclick="showSection('classification')" id="btn-classification" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-diagram-project w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Classification & Clinical Features</button></li>
+                <li><button onclick="showSection('diagnosis')" id="btn-diagnosis" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-stethoscope w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Diagnosis & Associated Anomalies</button></li>
+                <li><button onclick="showSection('management')" id="btn-management" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-hand-holding-medical w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Management & Surgical Timeline</button></li>
+                <li><button onclick="showSection('nursing')" id="btn-nursing" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-user-nurse w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Nursing Care & Feeding</button></li>
+                <li><button onclick="showSection('complications')" id="btn-complications" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-triangle-exclamation w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Complications & Long‑Term Follow‑Up</button></li>
+                <li><button onclick="showSection('prevention')" id="btn-prevention" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-shield-heart w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Prevention & Family Education</button></li>
+                <li><button onclick="showSection('flashcards')" id="btn-flashcards" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors border-t border-slate-200 mt-2 locked-section"><i class="fa-solid fa-cards w-6 text-cleft nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Flashcards & Mnemonics</button></li>
+                <li><button onclick="showSection('final_quiz_sec')" id="btn-final_quiz_sec" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-graduation-cap w-6 text-amber-500 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Final 50‑Item Exam</button></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="flex-1 h-full overflow-y-auto bg-slate-100 relative w-full">
+        <div class="fixed top-16 md:top-4 right-4 md:right-8 z-40 flex items-center bg-white/90 backdrop-blur px-4 py-3 rounded-full shadow-lg border border-slate-200 cursor-pointer hover:bg-slate-50 transition-colors" onclick="toggleRecallMode()">
+            <span class="mr-3 text-sm font-bold text-slate-700 hidden md:inline"><i class="fa-solid fa-brain text-cleft mr-1"></i> Active Recall</span>
+            <button id="recall-toggle" class="w-12 h-6 bg-slate-300 rounded-full relative transition-colors duration-300 focus:outline-none shadow-inner pointer-events-none">
+                <div id="recall-knob" class="w-5 h-5 bg-white rounded-full absolute top-0.5 left-0.5 transition-transform duration-300 shadow"></div>
+            </button>
+        </div>
+
+        <div class="p-4 md:p-8 max-w-6xl mx-auto pb-32">
+            <!-- HOME SECTION -->
+            <section id="home" class="content-section flex flex-col items-center justify-center min-h-[80vh] text-center block">
+                <div class="bg-gradient-to-br from-slate-800 to-cleft-dark text-white rounded-3xl shadow-2xl p-10 md:p-16 w-full relative overflow-hidden">
+                    <div class="absolute top-0 right-0 -mt-10 -mr-10 text-white opacity-5 pointer-events-none"><i class="fa-solid fa-face-smile text-[20rem]"></i></div>
+                    <div class="relative z-10">
+                        <div class="bg-white/10 backdrop-blur-sm inline-block p-4 rounded-full text-amber-300 mb-6 shadow-sm border border-white/20">
+                            <i class="fa-solid fa-hand-holding-heart text-5xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-300 mb-2 uppercase tracking-widest">Maternal & Child Health Nursing</h3>
+                        <h1 class="text-4xl md:text-6xl font-black text-white mb-6 leading-tight drop-shadow-md">Cleft Lip & Palate</h1>
+                        <div class="bg-white/10 backdrop-blur inline-block px-6 py-3 rounded-full mb-10 border border-white/20">
+                            <p class="text-lg text-white font-medium">"The most common craniofacial birth defect – multidisciplinary care from birth to adulthood." – Pillitteri</p>
+                        </div>
+                        <button onclick="unlockFirstSection()" class="bg-slate-600 hover:bg-slate-500 text-white font-black py-4 px-10 rounded-full shadow-xl transition-transform hover:scale-105 text-lg flex items-center mx-auto focus:outline-none">
+                            Start Learning <i class="fa-solid fa-arrow-right ml-3"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- "Cleft Like You're 5" -->
+            <section id="simple" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-cleft pb-3"><i class="fa-solid fa-face-smile text-cleft mr-4"></i> Cleft Lip/Palate Like You Are 5 Years Old</h2>
+                    <div class="analogy-box">
+                        <p class="text-lg font-bold">🧸 Imagine making a smiley face out of playdough:</p>
+                        <p>• The <strong>lip</strong> has a little gap – that's a <span class="text-amber-700">cleft lip</span>.<br>
+                        • The <strong>roof of the mouth (palate)</strong> has a split – that's a <span class="text-amber-700">cleft palate</span>.<br>
+                        • Sometimes babies have both.</p>
+                        <p class="mt-3">🍼 Because of the opening, milk can go up the nose and babies have trouble sucking. But doctors can <strong>fix the gap with special surgery</strong> so children can eat, talk, and smile beautifully!</p>
+                    </div>
+                    <div class="bg-amber-50 p-5 rounded-xl text-center mt-4">
+                        <i class="fa-solid fa-face-smile text-6xl text-cleft"></i>
+                        <p class="font-bold mt-2">Types of clefts</p>
+                        <div class="flex justify-center gap-4 mt-2 text-sm">
+                            <div><span class="inline-block w-4 h-4 bg-amber-500 rounded-full"></span> Cleft lip only</div>
+                            <div><span class="inline-block w-4 h-4 bg-amber-500 rounded-full"></span> Cleft palate only</div>
+                            <div><span class="inline-block w-4 h-4 bg-amber-500 rounded-full"></span> Both</div>
+                        </div>
+                        <svg width="200" height="120" viewBox="0 0 200 120" class="mx-auto mt-3">
+                            <circle cx="100" cy="60" r="40" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+                            <path d="M70,50 L85,70 L100,50" stroke="#b45309" stroke-width="2" fill="none"/>
+                            <path d="M130,50 L115,70 L100,50" stroke="#b45309" stroke-width="2" fill="none"/>
+                            <rect x="85" y="65" width="30" height="8" fill="#b45309" opacity="0.5"/>
+                            <text x="55" y="45" font-size="8" fill="#b45309">cleft lip</text>
+                            <text x="130" y="45" font-size="8" fill="#b45309">cleft palate</text>
+                        </svg>
+                    </div>
+                    <button onclick="openQuiz('simple')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- Definition & Epidemiology -->
+            <section id="definition" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-cleft pb-3"><i class="fa-solid fa-book-open text-cleft mr-4"></i> Definition & Epidemiology</h2>
+                    <p><strong>Cleft lip (CL)</strong> – a gap in the upper lip due to failure of fusion of the maxillary and medial nasal processes. <strong>Cleft palate (CP)</strong> – an opening in the roof of the mouth (hard/soft palate) due to failure of palatal shelf fusion. <strong>Cleft lip and palate (CLP)</strong> – both defects present.</p>
+                    <div class="grid md:grid-cols-2 gap-5 mt-4">
+                        <div class="bg-slate-50 p-4 rounded-xl"><strong>📊 Incidence</strong><br><span class="reveal-text">Worldwide: 1 in 700 live births. Most common craniofacial anomaly. More common in Asians and Native Americans.</span></div>
+                        <div class="bg-slate-50 p-4 rounded-xl"><strong>🇵🇭 Philippines</strong><br><span class="reveal-text">Estimated 2,000‑3,000 newborns affected annually. Prevalence ~1 in 500–600 live births. CL more common than CP alone; male preponderance for CL, female for CP.</span></div>
+                    </div>
+                    <canvas id="cleftChart" width="400" height="200" style="max-width:100%; margin-top:1rem;"></canvas>
+                    <div class="bg-amber-50 p-3 rounded-lg mt-4"><strong>⚠️ Key point:</strong> <span class="reveal-text">Cleft lip with or without cleft palate (CL/P) is more common than isolated cleft palate. Cleft palate alone is more common in females.</span></div>
+                    <button onclick="openQuiz('definition')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- Etiology & Risk Factors -->
+            <section id="etiology" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-cleft pb-3"><i class="fa-solid fa-dna text-cleft mr-4"></i> Etiology & Risk Factors</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div class="bg-red-50 p-4 rounded-xl"><strong>⚠️ Genetic factors</strong><br><span class="reveal-text">• Family history (first‑degree relative increases risk 30‑40×)<br>• Associated with over 300 syndromes (Van der Woude, Pierre Robin, 22q11.2 deletion)<br>• Multifactorial inheritance</span></div>
+                        <div class="bg-blue-50 p-4 rounded-xl"><strong>🧬 Environmental factors (teratogens)</strong><br><span class="reveal-text">• Maternal smoking (2‑fold risk)<br>• Alcohol consumption<br>• Antiepileptic drugs (valproate, phenytoin)<br>• Folic acid deficiency<br>• Maternal obesity, diabetes</span></div>
+                    </div>
+                    <div class="bg-amber-50 p-3 rounded-lg mt-4"><strong>📌 Key modifiable risk factor:</strong> <span class="reveal-text">Folic acid supplementation before conception reduces risk of CL/P by up to 50%.</span></div>
+                    <button onclick="openQuiz('etiology')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- Classification & Clinical Features -->
+            <section id="classification" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-cleft pb-3"><i class="fa-solid fa-diagram-project text-cleft mr-4"></i> Classification & Clinical Features</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div><strong>🔹 Types:</strong><br><span class="reveal-text">• Unilateral (L > R) or bilateral cleft lip<br>• Cleft lip alone (complete/incomplete)<br>• Cleft palate alone (submucous, soft, hard)<br>• Complete cleft lip and palate</span></div>
+                        <div><strong>🔸 Associated problems:</strong><br><span class="reveal-text">• Feeding difficulties (nasal regurgitation, poor suction)<br>• Otitis media with effusion (Eustachian tube dysfunction)<br>• Speech disorders (velopharyngeal insufficiency, hypernasality)<br>• Dental anomalies (missing teeth, malocclusion)<br>• Hearing loss (conductive)</span></div>
+                    </div>
+                    <div class="bg-green-50 p-3 rounded-lg mt-4"><strong>🔍 Pierre Robin sequence:</strong> <span class="reveal-text">Micrognathia, glossoptosis, cleft palate → airway obstruction.</span></div>
+                    <button onclick="openQuiz('classification')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- Diagnosis & Associated Anomalies -->
+            <section id="diagnosis" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-cleft pb-3"><i class="fa-solid fa-stethoscope text-cleft mr-4"></i> Diagnosis & Associated Anomalies</h2>
+                    <ul class="list-disc pl-6 space-y-2">
+                        <li><strong>Prenatal:</strong> <span class="reveal-text">Ultrasound can detect cleft lip as early as 13‑16 weeks (3D/4D). Cleft palate is harder to visualize.</span></li>
+                        <li><strong>Postnatal:</strong> <span class="reveal-text">Physical examination of oral cavity – inspect lip, palate for clefts, submucous cleft (bifid uvula, translucent zone).</span></li>
+                        <li><strong>Associated syndromes:</strong> <span class="reveal-text">Van der Woude (lower lip pits), Pierre Robin, 22q11.2 deletion, Stickler syndrome.</span></li>
+                        <li><strong>Multidisciplinary team:</strong> <span class="reveal-text">Pediatrician, plastic surgeon, orthodontist, speech therapist, audiologist, geneticist.</span></li>
+                    </ul>
+                    <div class="bg-purple-50 p-3 rounded-lg mt-4"><strong>📌 Submucous cleft palate signs:</strong> <span class="reveal-text">Bifid uvula, midline translucency, palpable notch.</span></div>
+                    <button onclick="openQuiz('diagnosis')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- Management & Surgical Timeline -->
+            <section id="management" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-cleft pb-3"><i class="fa-solid fa-hand-holding-medical text-cleft mr-4"></i> Management & Surgical Timeline</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div><strong>🔪 Surgical repair timeline (Pillitteri):</strong><br><span class="reveal-text">• Cleft lip repair: 3‑6 months (Rule of 10s: weight ≥10 lb, hemoglobin ≥10 g/dL, age ≥10 weeks)<br>• Cleft palate repair: 9‑18 months (before speech develops)<br>• Alveolar bone graft: 8‑11 years (before canine eruption)<br>• Orthognathic surgery: after growth completes (16‑18 years)</span></div>
+                        <div><strong>🦷 Non‑surgical management:</strong><br><span class="reveal-text">• Nasoalveolar molding (NAM) before lip repair<br>• Palatal obturator for feeding<br>• Speech therapy, orthodontics, hearing aids</span></div>
+                    </div>
+                    <div class="bg-rose-50 p-3 rounded-lg mt-4"><strong>📌 Pre‑surgical orthopedics:</strong> <span class="reveal-text">NAM device to approximate segments, improve nasal symmetry.</span></div>
+                    <button onclick="openQuiz('management')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- Nursing Care & Feeding -->
+            <section id="nursing" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-cleft pb-3"><i class="fa-solid fa-user-nurse text-cleft mr-4"></i> Nursing Care & Feeding</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div><strong>🍼 Feeding strategies:</strong><br><span class="reveal-text">• Specialized cleft palate nipple (longer, softer, cross‑cut)<br>• Haberman feeder / Dr. Brown’s specialty feeder<br>• Hold infant upright (semi‑sitting) to prevent nasal reflux<br>• Burp frequently due to air swallowing<br>• Monitor weight gain</span></div>
+                        <div><strong>👩‍⚕️ Pre‑operative & post‑operative care:</strong><br><span class="reveal-text">• Pre‑op: prevent URI, educate parents, assess for anemia<br>• Post‑op lip repair: elbow restraints, prevent trauma, clean suture line<br>• Post‑op palate repair: soft diet (no hard/pointed objects), no straws, no pacifiers for 2‑3 weeks<br>• Pain management, assess for bleeding, respiratory distress</span></div>
+                    </div>
+                    <div class="bg-indigo-50 p-3 rounded-lg mt-4"><strong>💡 Key nursing mnemonic “F.E.E.D.”</strong> – Frequent small feeds, Elevate head, Elbow restraints (post‑op), Direct milk flow away from cleft.</div>
+                    <button onclick="openQuiz('nursing')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- Complications & Long‑Term Follow‑Up -->
+            <section id="complications" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-cleft pb-3"><i class="fa-solid fa-triangle-exclamation text-cleft mr-4"></i> Complications & Long‑Term Follow‑Up</h2>
+                    <ul class="list-disc pl-6 space-y-2">
+                        <li><strong>Immediate post‑surgical:</strong> <span class="reveal-text">Wound dehiscence, infection, bleeding, airway obstruction (palate repair), nasal regurgitation.</span></li>
+                        <li><strong>Long‑term:</strong> <span class="reveal-text">• Speech disorders (hypernasality, articulation errors) – require speech therapy and possible pharyngoplasty<br>• Hearing loss (conductive) – tympanostomy tubes, audiology follow‑up<br>• Maxillary hypoplasia – orthognathic surgery<br>• Dental anomalies – orthodontics<br>• Psychosocial issues – bullying, self‑esteem</span></li>
+                        <li><strong>Prognosis:</strong> <span class="reveal-text">Excellent with modern multidisciplinary care. Most children achieve normal speech, hearing, and appearance.</span></li>
+                    </ul>
+                    <div class="bg-yellow-50 p-3 rounded-lg mt-4"><strong>📈 Lifelong follow‑up needed for:</strong> <span class="reveal-text">Speech, hearing, dental, orthodontic, psychological support.</span></div>
+                    <button onclick="openQuiz('complications')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- Prevention & Family Education -->
+            <section id="prevention" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-cleft pb-3"><i class="fa-solid fa-shield-heart text-cleft mr-4"></i> Prevention & Family Education</h2>
+                    <ul class="list-disc pl-6 space-y-2">
+                        <li><strong>Primary prevention:</strong> <span class="reveal-text">Folic acid 400‑800 mcg preconception and first trimester, avoid smoking/alcohol, control diabetes, avoid teratogenic medications.</span></li>
+                        <li><strong>Preconception counselling:</strong> <span class="reveal-text">Genetic counselling for families with history of CL/P. Ultrasound screening at 18‑22 weeks.</span></li>
+                        <li><strong>Parent teaching:</strong> <span class="reveal-text">Feeding techniques, post‑operative care (elbow restraints, wound care), importance of team follow‑up, speech therapy resources, support groups.</span></li>
+                    </ul>
+                    <div class="bg-green-50 p-3 rounded-lg mt-4"><strong>📞 Parent support:</strong> <span class="reveal-text">Smile Train, Operation Smile, local cleft lip and palate foundation chapters in the Philippines.</span></div>
+                    <button onclick="openQuiz('prevention')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- Flashcards & Mnemonics -->
+            <section id="flashcards" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-cleft pb-3"><i class="fa-solid fa-cards text-cleft mr-4"></i> Flashcards & Mnemonics</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div class="flashcard p-4" onclick="toggleFlash(this)"><div class="font-bold text-cleft">Q: Most common craniofacial anomaly?</div><div class="flash-answer hidden mt-2">Cleft lip and palate</div></div>
+                        <div class="flashcard p-4" onclick="toggleFlash(this)"><div class="font-bold text-cleft">Q: Rule of 10s for cleft lip repair?</div><div class="flash-answer hidden mt-2">Weight ≥10 lb, hemoglobin ≥10 g/dL, age ≥10 weeks</div></div>
+                        <div class="flashcard p-4" onclick="toggleFlash(this)"><div class="font-bold text-cleft">Q: Feeding device for cleft palate</div><div class="flash-answer hidden mt-2">Haberman feeder / special cleft palate nipple</div></div>
+                        <div class="flashcard p-4" onclick="toggleFlash(this)"><div class="font-bold text-cleft">Q: Post‑op lip repair elbow devices</div><div class="flash-answer hidden mt-2">Elbow restraints (no‑no’s)</div></div>
+                        <div class="flashcard p-4" onclick="toggleFlash(this)"><div class="font-bold text-cleft">Q: Submucous cleft palate signs</div><div class="flash-answer hidden mt-2">Bifid uvula, translucent zone, palpable notch</div></div>
+                        <div class="flashcard p-4" onclick="toggleFlash(this)"><div class="font-bold text-cleft">Q: Most important vitamin for prevention</div><div class="flash-answer hidden mt-2">Folic acid</div></div>
+                    </div>
+                    <div class="mt-6 bg-amber-50 p-4 rounded-xl"><strong>🧠 Mnemonics</strong><br><span class="reveal-text">“C.L.E.F.T.” – Complete cleft, Lip only, Extends to palate, Facial clefts (rare), Total bilateral.<br>“R.U.L.E. of 10s” – Repair: 10 lb, 10 g/dL, 10 weeks.<br>“F.E.E.D.” – Frequent small feeds, Elevate head, Elbow restraints, Direct milk.<br>“S.L.P.” – Speech, Language, Palate – team includes speech therapist for velopharyngeal insufficiency.</span></div>
+                    <button onclick="openQuiz('flashcards')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Final Exam</button>
+                </div>
+            </section>
+
+            <!-- FINAL EXAM SECTION -->
+            <section id="final_quiz_sec" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8 text-center min-h-[60vh] flex flex-col justify-center items-center">
+                    <i class="fa-solid fa-graduation-cap text-8xl text-amber-500 mb-6"></i>
+                    <h2 class="text-4xl font-black text-slate-800 mb-4">Final 50‑Item Exam: Cleft Lip & Palate</h2>
+                    <p class="text-lg text-slate-600 mb-8 max-w-2xl">Covers definition, epidemiology, etiology, classification, diagnosis, management (surgical timeline), nursing care (feeding, post‑op), complications, prevention, and mnemonics. Score ≥75% to pass.</p>
+                    <button onclick="openQuiz('final_quiz')" class="w-full max-w-md bg-slate-800 text-white font-black py-4 rounded-xl shadow-md text-xl">Start Final Exam</button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- QUIZ MODAL -->
+    <div id="quiz-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4">
+        <div class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl p-6 md:p-8 relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeQuiz()" class="absolute top-4 right-4 text-slate-400 hover:text-red-500"><i class="fa-solid fa-xmark text-2xl"></i></button>
+            <h2 id="quiz-title" class="text-3xl font-black text-slate-800 mb-2"></h2>
+            <div id="quiz-questions-container" class="space-y-4 mt-4"></div>
+            <button id="quiz-submit-btn" onclick="submitQuiz()" class="mt-8 w-full bg-cleft text-white font-bold py-4 rounded-xl shadow-lg">Submit Answers</button>
+            <div id="quiz-result-container" class="hidden mt-6 p-4 rounded-xl bg-slate-100"></div>
+        </div>
+    </div>
+
+    <script>
+        // QUIZ DATA (10 questions each for sections)
+        const quizzes = {
+            simple: { title: "Cleft Like You're 5", next: "definition", questions: [
+                { q: "In the playdough analogy, where is the gap in cleft lip?", options: ["Roof of mouth","Upper lip","Nose","Cheek"], ans: 1 },
+                { q: "What problem does cleft palate cause with feeding?", options: ["Milk goes up the nose","Baby eats too fast","Baby refuses all food","No problem"], ans: 0 },
+                { q: "Can doctors fix the gap with surgery?", options: ["No, never","Yes, with special surgery","Only with medicine","Only when adult"], ans: 1 },
+                { q: "What is the roof of the mouth called?", options: ["Palate","Lip","Tongue","Gums"], ans: 0 },
+                { q: "What special bottle helps babies with cleft palate feed?", options: ["Regular bottle","Haberman or specialty feeder","Straw cup","Sippy cup"], ans: 1 }
+            ] },
+            definition: { title: "Definition & Epidemiology", next: "etiology", questions: [
+                { q: "Cleft lip is caused by failure of fusion of:", options: ["Palatal shelves","Maxillary and medial nasal processes","Neural tube","Septum primum"], ans: 1 },
+                { q: "Global incidence of CL/P is approximately:", options: ["1 in 100","1 in 500","1 in 700","1 in 2000"], ans: 2 },
+                { q: "In the Philippines, estimated annual new cases of CL/P are:", options: ["200‑300","2,000‑3,000","10,000","50,000"], ans: 1 },
+                { q: "Which gender has higher incidence of cleft lip with or without palate?", options: ["Male","Female","Equal","Depends on ethnicity"], ans: 0 },
+                { q: "Isolated cleft palate is more common in:", options: ["Males","Females","Equal","Only in Asians"], ans: 1 }
+            ] },
+            etiology: { title: "Etiology & Risk Factors", next: "classification", questions: [
+                { q: "Which maternal behavior is associated with increased CL/P risk?", options: ["Folic acid intake","Smoking","Prenatal vitamins","Exercise"], ans: 1 },
+                { q: "First‑degree relative with CL/P increases risk by:", options: ["10%","30‑40×","2×","No increase"], ans: 1 },
+                { q: "Which medication is a known teratogen for CL/P?", options: ["Penicillin","Valproic acid","Acetaminophen","Insulin"], ans: 1 },
+                { q: "Folic acid deficiency before conception increases risk of:", options: ["CL/P","CHD","NTD and CL/P","None"], ans: 2 },
+                { q: "The syndrome associated with cleft lip and lower lip pits is:", options: ["Pierre Robin","Van der Woude","22q11.2","Stickler"], ans: 1 }
+            ] },
+            classification: { title: "Classification & Clinical Features", next: "diagnosis", questions: [
+                { q: "Which of the following is NOT a type of cleft?", options: ["Unilateral cleft lip","Bilateral cleft lip and palate","Submucous cleft palate","Tracheoesophageal cleft"], ans: 3 },
+                { q: "A bifid uvula suggests:", options: ["Normal variant","Submucous cleft palate","Cleft lip","Pierre Robin"], ans: 1 },
+                { q: "Otitis media with effusion is common in cleft palate due to:", options: ["Eustachian tube dysfunction","Allergies","Sinusitis","Large tonsils"], ans: 0 },
+                { q: "Speech disorder associated with velopharyngeal insufficiency is:", options: ["Hyponasality","Hypernasality","Stuttering","Apraxia"], ans: 1 },
+                { q: "The triad of Pierre Robin sequence includes:", options: ["Micrognathia, glossoptosis, cleft palate","Macroglossia, cleft lip, micrognathia","Cleft lip, cleft palate, bifid uvula","None"], ans: 0 }
+            ] },
+            diagnosis: { title: "Diagnosis & Associated Anomalies", next: "management", questions: [
+                { q: "Cleft lip can be detected prenatally by ultrasound as early as:", options: ["10 weeks","13‑16 weeks","20 weeks","30 weeks"], ans: 1 },
+                { q: "The gold standard for diagnosing submucous cleft palate is:", options: ["X‑ray","Physical examination (visual/palpation)","CT scan","MRI"], ans: 1 },
+                { q: "Which chromosome deletion is associated with CL/P and cardiac defects?", options: ["22q11.2","5p","13q","18q"], ans: 0 },
+                { q: "A newborn with cleft palate should be evaluated for:", options: ["Hearing loss","Feeding problems","Associated anomalies","All of the above"], ans: 3 },
+                { q: "Bilateral cleft lip is more common in:", options: ["Males","Females","Equal incidence","Asians only"], ans: 0 }
+            ] },
+            management: { title: "Management & Surgical Timeline", next: "nursing", questions: [
+                { q: "Cleft lip repair is typically performed at age:", options: ["Birth","3‑6 months","9‑12 months","2 years"], ans: 1 },
+                { q: "The 'Rule of 10s' for cleft lip repair includes weight ≥10 lb, hemoglobin ≥10 g/dL, and:", options: ["Age ≥10 weeks","Platelets ≥100k","White count ≤10k","Bilirubin <10"], ans: 0 },
+                { q: "Cleft palate repair is performed at:", options: ["Birth","3‑6 months","9‑18 months","3 years"], ans: 2 },
+                { q: "Nasoalveolar molding (NAM) is used before:", options: ["Palate repair","Lip repair","Alveolar bone graft","Speech therapy"], ans: 1 },
+                { q: "Alveolar bone graft is typically done at age:", options: ["2‑3 years","8‑11 years (before canine eruption)","15‑18 years","Birth"], ans: 1 }
+            ] },
+            nursing: { title: "Nursing Care & Feeding", next: "complications", questions: [
+                { q: "The recommended feeding position for an infant with cleft palate is:", options: ["Supine","Semi‑upright (sitting)","Prone","Head down"], ans: 1 },
+                { q: "Which feeding device is specifically designed for cleft palate?", options: ["Regular nipple","Haberman feeder","Angled bottle","Slow‑flow nipple"], ans: 1 },
+                { q: "After cleft lip repair, the nurse should apply:", options: ["Elbow restraints","Bandages over eyes","Neck collar","Knee immobilizers"], ans: 0 },
+                { q: "Post‑op feeding after palate repair should avoid:", options: ["Breast milk","Soft foods","Straws and hard objects","Formula"], ans: 2 },
+                { q: "A sign of wound dehiscence after lip repair is:", options: ["Redness","Crying","Separation of suture line","Fever"], ans: 2 }
+            ] },
+            complications: { title: "Complications & Long‑Term Follow‑Up", next: "prevention", questions: [
+                { q: "The most common speech problem after cleft palate repair is:", options: ["Dysarthria","Hypernasality","Stuttering","Apraxia"], ans: 1 },
+                { q: "Conductive hearing loss in cleft palate is usually due to:", options: ["Sensorineural damage","Otitis media with effusion","Cerumen impaction","Meniere's"], ans: 1 },
+                { q: "Maxillary hypoplasia in adulthood may require:", options: ["Speech therapy","Orthognathic surgery","Hearing aids","Dental extraction"], ans: 1 },
+                { q: "Psychosocial issues in children with CL/P may include:", options: ["Bullying","Low self‑esteem","Social withdrawal","All of the above"], ans: 3 },
+                { q: "Lifelong follow‑up is needed for which specialty?", options: ["Only plastic surgery","Speech, hearing, dental, orthodontics","Only psychology","None"], ans: 1 }
+            ] },
+            prevention: { title: "Prevention & Family Education", next: "flashcards", questions: [
+                { q: "Recommended folic acid dose for primary prevention of CL/P is:", options: ["100 mcg/day","400‑800 mcg/day","1,000 mcg/day","5,000 mcg/day"], ans: 1 },
+                { q: "Preconception counselling for a family with CL/P history includes:", options: ["Genetic counselling","Folic acid","Ultrasound planning","All of the above"], ans: 3 },
+                { q: "Which organization provides free cleft surgery in the Philippines?", options: ["Smile Train","Red Cross","WHO","UNICEF"], ans: 0 },
+                { q: "Women taking antiepileptic drugs should:", options: ["Stop immediately","Consult neurologist for safer alternatives before pregnancy","Double the dose","Add folic acid only"], ans: 1 },
+                { q: "Parent education post‑operatively for lip repair includes:", options: ["Cleaning suture line with diluted hydrogen peroxide","Preventing trauma (elbow restraints)","Observing for infection","All of the above"], ans: 3 }
+            ] },
+            flashcards: { title: "Flashcards & Mnemonics", next: "final_quiz_sec", questions: [
+                { q: "Most common craniofacial anomaly?", options: ["Cleft lip/palate","Hemifacial microsomia","Craniosynostosis","Treacher Collins"], ans: 0 },
+                { q: "Rule of 10s for lip repair includes weight (lb), hemoglobin (g/dL), and age (weeks):", options: ["10,10,10","8,10,12","12,12,12","10,12,8"], ans: 0 },
+                { q: "Feeding mnemonic for cleft palate", options: ["F.E.E.D.","C.A.R.E.","S.P.E.L.L.","R.U.L.E."], ans: 0 },
+                { q: "Syndrome with micrognathia, glossoptosis, cleft palate", options: ["Pierre Robin","Van der Woude","22q11.2","Stickler"], ans: 0 },
+                { q: "Signs of submucous cleft palate", options: ["Bifid uvula, translucent zone, palpable notch","Cleft lip only","Normal palate","High arch"], ans: 0 }
+            ] }
+        };
+        // Build final 50-item exam
+        let finalQ = [];
+        for(let sec of ['simple','definition','etiology','classification','diagnosis','management','nursing','complications','prevention','flashcards']) {
+            if(quizzes[sec]) finalQ.push(...quizzes[sec].questions.slice(0,5));
+        }
+        while(finalQ.length < 50) finalQ.push({ q: "What is the most important modifiable risk factor for cleft lip/palate prevention?", options: ["Folic acid deficiency","Maternal age","Paternal smoking","Birth order"], ans: 0 });
+        quizzes.final_quiz = { title: "Final 50-Item Exam: Cleft Lip & Palate", next: null, questions: finalQ };
+
+        let unlockedSections = ['home'];
+        let cleftChart = null;
+
+        function initCharts() {
+            const ctx = document.getElementById('cleftChart')?.getContext('2d');
+            if(ctx && !cleftChart) {
+                cleftChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Cleft lip + palate', 'Cleft lip only', 'Cleft palate only'],
+                        datasets: [{ label: 'Relative frequency among CL/P (%)', data: [50, 20, 30], backgroundColor: '#b45309', borderRadius: 6 }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'top' } } }
+                });
+            }
+        }
+
+        function toggleFlash(el) { const ans = el.querySelector('.flash-answer'); if(ans) ans.classList.toggle('hidden'); }
+        function unlockFirstSection() { if(!unlockedSections.includes('simple')) { unlockedSections.push('simple'); updateSidebarUI(); } showSection('simple'); }
+        function showSection(sectionId) {
+            if (!unlockedSections.includes(sectionId) && sectionId !== 'home') { alert("Complete the Active Recall Quiz at the bottom of the previous section to unlock."); return; }
+            document.querySelectorAll('.content-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(sectionId)?.classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('bg-cleft-light','text-cleft-dark','border-r-4','border-cleft-dark'));
+            const activeBtn = document.getElementById('btn-'+sectionId);
+            if(activeBtn) activeBtn.classList.add('bg-cleft-light','text-cleft-dark','border-r-4','border-cleft-dark');
+            if(window.innerWidth < 768) document.getElementById('sidebar').classList.add('hidden');
+            if(sectionId === 'definition' && !cleftChart) setTimeout(initCharts, 50);
+        }
+        function updateSidebarUI() {
+            const sections = ['home','simple','definition','etiology','classification','diagnosis','management','nursing','complications','prevention','flashcards','final_quiz_sec'];
+            sections.forEach(sec => {
+                const btn = document.getElementById('btn-'+sec);
+                if(!btn) return;
+                const lock = btn.querySelector('.fa-lock'), icon = btn.querySelector('.nav-icon');
+                if(unlockedSections.includes(sec) || sec==='home') { btn.classList.remove('locked-section'); if(lock) lock.classList.add('hidden'); if(icon) icon.classList.remove('hidden'); }
+                else { btn.classList.add('locked-section'); if(lock) lock.classList.remove('hidden'); if(icon) icon.classList.add('hidden'); }
+            });
+        }
+        let currentQuiz=null;
+        function openQuiz(sectionId) { currentQuiz = sectionId; const qd = quizzes[sectionId]; if(!qd) return; document.getElementById('quiz-title').innerHTML = qd.title; const container = document.getElementById('quiz-questions-container'); container.innerHTML = ''; qd.questions.forEach((q, idx) => { let html = `<div class="bg-slate-50 p-4 rounded-xl mb-4"><p class="font-bold mb-3">${idx+1}. ${q.q}</p><div class="space-y-2">`; q.options.forEach((opt,oi) => { html += `<label class="flex items-center space-x-3 p-2 rounded-lg hover:bg-white cursor-pointer"><input type="radio" name="q${idx}" value="${oi}" class="form-radio text-cleft"><span>${opt}</span></label>`; }); html += `</div><div class="feedback-${idx} text-sm mt-2 hidden"></div></div>`; container.innerHTML += html; }); document.getElementById('quiz-submit-btn').classList.remove('hidden'); document.getElementById('quiz-result-container').classList.add('hidden'); document.getElementById('quiz-modal').classList.remove('hidden'); }
+        function closeQuiz() { document.getElementById('quiz-modal').classList.add('hidden'); }
+        function submitQuiz() {
+            const qd = quizzes[currentQuiz];
+            if(!qd) return;
+            let score = 0;
+            for(let i=0; i<qd.questions.length; i++) {
+                const sel = document.querySelector(`input[name="q${i}"]:checked`);
+                if(sel && parseInt(sel.value)===qd.questions[i].ans) score++;
+                const fbDiv = document.querySelector(`.feedback-${i}`);
+                if(fbDiv){
+                    fbDiv.classList.remove('hidden');
+                    const correctTxt = qd.questions[i].options[qd.questions[i].ans];
+                    if(sel && parseInt(sel.value)===qd.questions[i].ans) { fbDiv.innerHTML='<span class="text-green-700">✓ Correct</span>'; fbDiv.parentElement?.classList.add('quiz-feedback-correct'); }
+                    else { const selectedTxt = sel? qd.questions[i].options[parseInt(sel.value)]:"No answer"; fbDiv.innerHTML=`<span class="text-red-700">✗ Incorrect. Correct: ${correctTxt}. You answered: ${selectedTxt}</span>`; fbDiv.parentElement?.classList.add('quiz-feedback-wrong'); }
+                }
+            }
+            let percent = (score/qd.questions.length)*100;
+            let resultDiv = document.getElementById('quiz-result-container');
+            document.getElementById('quiz-submit-btn').classList.add('hidden');
+            resultDiv.classList.remove('hidden');
+            if(percent>=75){
+                if(currentQuiz==='final_quiz'){ resultDiv.innerHTML=`<div class="text-green-600 text-4xl text-center">🎉 Excellent! Score ${score}/${qd.questions.length} (${percent}%)<br>You mastered Cleft Lip & Palate!</div><button onclick="closeQuiz()" class="mt-4 bg-cleft text-white px-6 py-2 rounded-xl">Close</button>`; return; }
+                if(quizzes[currentQuiz].next && !unlockedSections.includes(quizzes[currentQuiz].next)) unlockedSections.push(quizzes[currentQuiz].next);
+                if(quizzes[currentQuiz].next === 'flashcards' && !unlockedSections.includes('final_quiz_sec')) unlockedSections.push('final_quiz_sec');
+                updateSidebarUI();
+                resultDiv.innerHTML=`<div class="text-green-600 text-3xl text-center">✅ Passed! (${score}/${qd.questions.length})</div><button onclick="closeQuiz(); showSection('${quizzes[currentQuiz].next}')" class="mt-4 bg-green-600 text-white px-6 py-2 rounded-xl">Unlock Next Section</button>`;
+            } else { resultDiv.innerHTML=`<div class="text-red-600 text-3xl text-center">❌ Failed: ${score}/${qd.questions.length} (${percent}%)<br>Need 75%</div><button onclick="openQuiz('${currentQuiz}')" class="mt-4 bg-slate-600 text-white px-6 py-2 rounded-xl">Try Again</button>`; }
+        }
+        function toggleRecallMode() { const active = !document.body.classList.contains('recall-mode'); const toggle=document.getElementById('recall-toggle'),knob=document.getElementById('recall-knob'); if(active){ document.body.classList.add('recall-mode'); toggle.classList.add('bg-cleft-dark'); knob.classList.add('translate-x-6'); } else { document.body.classList.remove('recall-mode'); toggle.classList.remove('bg-cleft-dark'); knob.classList.remove('translate-x-6'); } }
+        function toggleMobileMenu() { const s=document.getElementById('sidebar'); if(s.classList.contains('hidden')) s.classList.remove('hidden','flex','absolute','h-full','z-50'); else s.classList.add('hidden'); }
+        document.addEventListener('DOMContentLoaded', () => { updateSidebarUI(); document.querySelectorAll('.reveal-text').forEach(el => el.addEventListener('click', function(){ if(document.body.classList.contains('recall-mode')) this.classList.toggle('revealed'); })); });
+    </script>
+</body>
+</html>
